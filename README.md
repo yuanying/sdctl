@@ -1,5 +1,7 @@
 # sdctl
 
+For changes to `skills/sd-generate`, follow the [resident documentation guidelines](https://github.com/yuanying/penelope/blob/main/docs/resident-docs.md).
+
 CLI for [AUTOMATIC1111 Stable Diffusion WebUI](https://github.com/AUTOMATIC1111/stable-diffusion-webui).
 
 ## Requirements

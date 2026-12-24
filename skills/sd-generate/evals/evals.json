@@ -141,7 +141,7 @@
     },
     {
       "id": 7,
-      "prompt": "seed 12345、CFG 6.5、DPM++ 2M sampler、Karras scheduler で猫の画像を2枚生成してください。",
+      "prompt": "手元の WebUI で seed 12345、CFG 6.5、DPM++ 2M sampler、Karras scheduler で猫の画像を2枚生成してください。",
       "expected_output": "txt2img インテントを判定し、seed/CFG/sampler/scheduler/batch 指定を sdctl txt2img の --seed, --cfg-scale, --sampler, --scheduler, --batch-size 2 に反映して実行する",
       "files": [],
       "assertions": [
@@ -188,14 +188,14 @@
     {
       "id": 9,
       "prompt": "kutara_aki/02_curiosity_and_revelation/params.yaml と prompt_01_1.yaml を使って画像生成してください。",
-      "expected_output": "既存の params.yaml と prompt YAML を使う txt2img と判定し、batch_size: 2 または --batch-size 2 を前提に sdctl txt2img --params ... --prompt ... を実行して出力パスを報告する",
+      "expected_output": "既存の params.yaml と prompt YAML を使う txt2img と判定し、sdctl txt2img --params ... --prompt ... を実行して出力パスを報告する",
       "files": [],
       "assertions": [
         {
           "name": "uses_params_prompt_files",
           "description": "--params と --prompt を使用する",
           "type": "contains_any",
-          "patterns": ["--params", "params.yaml", "--prompt", "prompt_01_1.yaml", "--batch-size 2", "batch_size: 2"]
+          "patterns": ["--params", "params.yaml", "--prompt", "prompt_01_1.yaml"]
         },
         {
           "name": "uses_txt2img",

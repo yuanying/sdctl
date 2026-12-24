@@ -1,0 +1,14 @@
+{
+  "include": [
+    "skills/sd-generate/SKILL.md",
+    "skills/sd-generate/docs/*.md"
+  ],
+  "limits": {
+    "skills/sd-generate/SKILL.md": 717,
+    "skills/sd-generate/docs/config.md": 5210,
+    "skills/sd-generate/docs/hires.md": 660,
+    "skills/sd-generate/docs/img2img.md": 382,
+    "skills/sd-generate/docs/management.md": 418,
+    "skills/sd-generate/docs/txt2img.md": 611
+  }
+}
