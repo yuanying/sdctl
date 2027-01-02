@@ -1,10 +1,10 @@
 # txt2img
 
-[共通設定](config.md) の系統別 params.yaml を使う例：
+[共通設定](config.md)：`--prompt` は文か YAML。
 
 ```bash
 sdctl txt2img --params params.yaml --prompt prompt_02_1.yaml -o outputs/image_02_1.png
-sdctl txt2img "mountain at sunset" --params params.yaml --hires-fix --hr-scale 1.25 -o sunset.png
+sdctl txt2img --prompt "sunset" --params params.yaml --hires-fix --hr-scale 1.25 -o sunset.png
 ```
 
 生成と同時に拡大するときだけ `--hires-fix`（YAML: `enable_hr: true`）を使い、次を決める。

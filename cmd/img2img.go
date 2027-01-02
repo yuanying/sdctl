@@ -13,7 +13,7 @@ import (
 var img2imgCmd = &cobra.Command{
 	Use:   "img2img [prompt] [input-image]",
 	Short: "Generate image from text prompt and input image",
-	Args:  cobra.RangeArgs(1, 2),
+	Args:  argsWithHelp(cobra.RangeArgs(1, 2)),
 	RunE:  runImg2Img,
 }
 
@@ -34,7 +34,7 @@ var img2imgFlags struct {
 	batchSize         int
 	output            string
 	paramsFile        string
-	promptFile        string
+	prompt            string
 	vae               string
 	textEncoder       string
 	model             string
@@ -58,7 +58,7 @@ func init() {
 	f.StringVar(&img2imgFlags.format, "format", "", "image format: png or jpeg (jpg) (default: -o extension, then $SDCTL_FORMAT, then png)")
 	f.IntVar(&img2imgFlags.quality, "quality", 0, "JPEG quality 1-100 (default: $SDCTL_JPEG_QUALITY, then 90)")
 	f.StringVar(&img2imgFlags.paramsFile, "params", "", "generation parameter config file (YAML) (default: $SDCTL_PARAMS; '' disables it)")
-	f.StringVar(&img2imgFlags.promptFile, "prompt", "", "prompt file (YAML)")
+	f.StringVar(&img2imgFlags.prompt, "prompt", "", promptHelp)
 	f.StringVar(&img2imgFlags.vae, "vae", "", "VAE model path (forge_additional_modules)")
 	f.StringVar(&img2imgFlags.textEncoder, "text-encoder", "", "text encoder model path (forge_additional_modules)")
 	f.StringVar(&img2imgFlags.model, "model", "", "model checkpoint name")
@@ -85,31 +85,8 @@ func runImg2Img(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("error: %w", err)
 	}
 
-	var promptCfg *genconfig.PromptConfig
-	if img2imgFlags.promptFile != "" {
-		var err error
-		promptCfg, err = genconfig.LoadPromptConfig(img2imgFlags.promptFile)
-		if err != nil {
-			return fmt.Errorf("error loading prompt file: %w", err)
-		}
-	}
-
-	// With --prompt: args = [input-image] or [prompt-override, input-image]
-	// Without --prompt: args = [prompt, input-image]
-	var promptArgs []string
-	var imagePath string
-	if img2imgFlags.promptFile != "" {
-		imagePath = args[len(args)-1]
-		promptArgs = args[:len(args)-1]
-	} else {
-		if len(args) < 2 {
-			return fmt.Errorf("prompt is required: provide as argument or via --prompt file")
-		}
-		promptArgs = args[:1]
-		imagePath = args[1]
-	}
-
-	prompt, err := resolvePrompt(promptArgs, promptCfg)
+	imagePath := args[len(args)-1]
+	prompt, promptCfg, err := resolvePrompt(cmd, args[:len(args)-1], img2imgFlags.prompt)
 	if err != nil {
 		return err
 	}

@@ -17,8 +17,9 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "sdctl",
-	Short: "CLI for Stable Diffusion WebUI (AUTOMATIC1111)",
+	Use:          "sdctl",
+	SilenceUsage: true,
+	Short:        "CLI for Stable Diffusion WebUI (AUTOMATIC1111)",
 	Long: `CLI for Stable Diffusion WebUI (AUTOMATIC1111)
 
 Environment variables (override the same keys in the config file):
@@ -55,7 +56,21 @@ func Execute() {
 	}
 }
 
+func withHelp(cmd *cobra.Command, err error) error {
+	return fmt.Errorf("%w\nRun '%s --help' for usage.", err, cmd.CommandPath())
+}
+
+func argsWithHelp(validate cobra.PositionalArgs) cobra.PositionalArgs {
+	return func(cmd *cobra.Command, args []string) error {
+		if err := validate(cmd, args); err != nil {
+			return withHelp(cmd, err)
+		}
+		return nil
+	}
+}
+
 func init() {
+	rootCmd.SetFlagErrorFunc(withHelp)
 	defaultConfig := filepath.Join(os.Getenv("HOME"), ".config", "sdctl", "config.yaml")
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", defaultConfig, "config file path")
 }

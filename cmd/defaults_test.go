@@ -188,8 +188,6 @@ func newFakeServer(t *testing.T) *fakeServer {
 		case "/sdapi/v1/progress":
 			json.NewEncoder(w).Encode(map[string]any{"progress": 0.5})
 		case "/sdapi/v1/txt2img", "/sdapi/v1/img2img":
-			// Take long enough for the progress watcher to tick at least once.
-			time.Sleep(600 * time.Millisecond)
 			var body map[string]any
 			json.NewDecoder(r.Body).Decode(&body)
 			fs.mu.Lock()

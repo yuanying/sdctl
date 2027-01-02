@@ -1,7 +1,7 @@
 # img2img
 
 変換元の画像パスは必須。原則、元画像と同じモデルを使う（[共通設定](config.md)）。
-プロンプトの後に入力画像を置く。`--prompt` を使うときは画像だけが位置引数になる。
+入力画像は最後。`--prompt`（文か YAML）なら位置引数は画像だけでよい。
 
 ```bash
 sdctl img2img "watercolor" base.png --params params.yaml --denoising 0.55 -o watercolor.png

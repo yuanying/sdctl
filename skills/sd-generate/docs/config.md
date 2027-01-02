@@ -14,7 +14,7 @@ txt2img / img2img はリポジトリに対応する `params.yaml` と `prompt_XX
 必要なら実行前に `echo "$SDCTL_PARAMS" "$SDCTL_OUTPUT_DIR" "$SDCTL_FORMAT"` で既定値を確認する。
 
 - `--params params.yaml` > `SDCTL_PARAMS` > config の `params`。読むのは1ファイルで、指定すると既定の拡張ごと置換。`--params ''` で既定を無効にする。
-- `--prompt prompt.yaml` の例は下記。位置引数は `prompt` より優先。ネガティブは `-n` > prompt ファイルの空でない値 > params。空に固定するには `-n ''`。
+- 位置引数 > `--prompt`（文か既存ファイル。拡張子 .yaml/.yml はファイル必須）。ネガティブは `-n`（空は `-n ''`）> prompt の空でない値 > params。
 - CLI フラグは YAML より優先。txt2img / img2img の `--batch-size`（同時枚数）と `--batch-count`（回数）は既定各1。**共有 WebUI では両方1**（params が違えばフラグで上書き）。手元では指定や設定を尊重する。hires は1枚固定で batch フラグなし。
 
 ```yaml

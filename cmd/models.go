@@ -20,7 +20,7 @@ var modelsListCmd = &cobra.Command{
 var modelsSetCmd = &cobra.Command{
 	Use:   "set [model-name]",
 	Short: "Set active model",
-	Args:  cobra.ExactArgs(1),
+	Args:  argsWithHelp(cobra.ExactArgs(1)),
 	RunE:  runModelsSet,
 }
 

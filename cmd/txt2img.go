@@ -12,7 +12,7 @@ import (
 var txt2imgCmd = &cobra.Command{
 	Use:   "txt2img [prompt]",
 	Short: "Generate image from text prompt",
-	Args:  cobra.RangeArgs(0, 1),
+	Args:  argsWithHelp(cobra.RangeArgs(0, 1)),
 	RunE:  runTxt2Img,
 }
 
@@ -32,7 +32,7 @@ var txt2imgFlags struct {
 	batchSize         int
 	output            string
 	paramsFile        string
-	promptFile        string
+	prompt            string
 	vae               string
 	textEncoder       string
 	model             string
@@ -60,7 +60,7 @@ func init() {
 	f.StringVar(&txt2imgFlags.format, "format", "", "image format: png or jpeg (jpg) (default: -o extension, then $SDCTL_FORMAT, then png)")
 	f.IntVar(&txt2imgFlags.quality, "quality", 0, "JPEG quality 1-100 (default: $SDCTL_JPEG_QUALITY, then 90)")
 	f.StringVar(&txt2imgFlags.paramsFile, "params", "", "generation parameter config file (YAML) (default: $SDCTL_PARAMS; '' disables it)")
-	f.StringVar(&txt2imgFlags.promptFile, "prompt", "", "prompt file (YAML)")
+	f.StringVar(&txt2imgFlags.prompt, "prompt", "", promptHelp)
 	f.StringVar(&txt2imgFlags.vae, "vae", "", "VAE model path (forge_additional_modules)")
 	f.StringVar(&txt2imgFlags.textEncoder, "text-encoder", "", "text encoder model path (forge_additional_modules)")
 	f.StringVar(&txt2imgFlags.model, "model", "", "model checkpoint name")
@@ -92,16 +92,7 @@ func runTxt2Img(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("error: %w", err)
 	}
 
-	var promptCfg *genconfig.PromptConfig
-	if txt2imgFlags.promptFile != "" {
-		var err error
-		promptCfg, err = genconfig.LoadPromptConfig(txt2imgFlags.promptFile)
-		if err != nil {
-			return fmt.Errorf("error loading prompt file: %w", err)
-		}
-	}
-
-	prompt, err := resolvePrompt(args, promptCfg)
+	prompt, promptCfg, err := resolvePrompt(cmd, args, txt2imgFlags.prompt)
 	if err != nil {
 		return err
 	}

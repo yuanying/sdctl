@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/schollz/progressbar/v3"
@@ -24,14 +25,29 @@ import (
 // now is replaced in tests to produce deterministic file names.
 var now = time.Now
 
-func resolvePrompt(args []string, promptCfg *genconfig.PromptConfig) (string, error) {
+const promptHelp = "prompt text or YAML file (existing files take precedence; .yaml/.yml must exist)"
+
+func resolvePrompt(cmd *cobra.Command, args []string, value string) (string, *genconfig.PromptConfig, error) {
+	var cfg *genconfig.PromptConfig
+	if value != "" {
+		var err error
+		cfg, err = genconfig.LoadPromptConfig(value)
+		if err != nil {
+			// A long prompt may exceed the filesystem's filename limit.
+			missing := errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENAMETOOLONG)
+			if !missing || strings.HasSuffix(value, ".yaml") || strings.HasSuffix(value, ".yml") {
+				return "", nil, fmt.Errorf("loading prompt file: %w", err)
+			}
+			cfg = &genconfig.PromptConfig{Prompt: value}
+		}
+	}
 	if len(args) > 0 {
-		return args[0], nil
+		return args[0], cfg, nil
 	}
-	if promptCfg != nil && promptCfg.Prompt != "" {
-		return promptCfg.Prompt, nil
+	if cfg != nil && cfg.Prompt != "" {
+		return cfg.Prompt, cfg, nil
 	}
-	return "", fmt.Errorf("prompt is required: provide as argument or via --prompt file")
+	return "", nil, withHelp(cmd, errors.New("prompt is required: provide as argument or via --prompt"))
 }
 
 func resolveNegativePrompt(cmd *cobra.Command, flagVal string, promptCfg *genconfig.PromptConfig, paramCfg *genconfig.ParamConfig) string {
