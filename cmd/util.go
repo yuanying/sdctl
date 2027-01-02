@@ -27,15 +27,25 @@ var now = time.Now
 
 const promptHelp = "prompt text or YAML file (existing files take precedence; .yaml/.yml must exist)"
 
+func isPromptText(value string, readErr error) bool {
+	if strings.HasSuffix(value, ".yaml") || strings.HasSuffix(value, ".yml") {
+		return false
+	}
+	if !errors.Is(readErr, fs.ErrNotExist) && !errors.Is(readErr, syscall.ENAMETOOLONG) {
+		return false
+	}
+	// ReadFile follows symlinks. A dangling link is still a file argument.
+	_, err := os.Lstat(value)
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENAMETOOLONG)
+}
+
 func resolvePrompt(cmd *cobra.Command, args []string, value string) (string, *genconfig.PromptConfig, error) {
 	var cfg *genconfig.PromptConfig
 	if value != "" {
 		var err error
 		cfg, err = genconfig.LoadPromptConfig(value)
 		if err != nil {
-			// A long prompt may exceed the filesystem's filename limit.
-			missing := errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENAMETOOLONG)
-			if !missing || strings.HasSuffix(value, ".yaml") || strings.HasSuffix(value, ".yml") {
+			if !isPromptText(value, err) {
 				return "", nil, fmt.Errorf("loading prompt file: %w", err)
 			}
 			cfg = &genconfig.PromptConfig{Prompt: value}

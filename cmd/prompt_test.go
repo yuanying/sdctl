@@ -63,6 +63,24 @@ func TestCLI_PromptFileErrorsAreNotTreatedAsText(t *testing.T) {
 	}
 }
 
+func TestCLI_DanglingPromptSymlinkFailsBeforeGeneration(t *testing.T) {
+	link := filepath.Join(t.TempDir(), "scene")
+	if err := os.Symlink("missing.yaml", link); err != nil {
+		t.Fatal(err)
+	}
+	srv := newFakeServer(t)
+	t.Setenv("SDCTL_URL", srv.URL)
+	t.Setenv("SDCTL_OUTPUT_DIR", t.TempDir())
+
+	_, err := runCLIErr(t, "txt2img", "--prompt", link)
+	if err == nil {
+		t.Error("expected an error for a dangling prompt symlink")
+	}
+	if srv.body("/sdapi/v1/txt2img") != nil {
+		t.Error("unexpected generation request for a dangling prompt symlink")
+	}
+}
+
 func TestCLI_UsageErrorsGiveOnlyErrorAndHelpHint(t *testing.T) {
 	defer rootCmd.SetErr(nil)
 	defer rootCmd.SetOut(nil)
