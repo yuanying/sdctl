@@ -74,10 +74,10 @@ func resolveImageFormat(cmd *cobra.Command, flagVal, output, cfgVal string) (ima
 	if cmd.Flags().Changed("format") {
 		f, err := parseImageFormat(flagVal)
 		if err != nil {
-			return "", fmt.Errorf("--format: %w", err)
+			return "", withHelp(cmd, fmt.Errorf("--format: %w", err))
 		}
 		if hasExt && extFormat != f {
-			return "", fmt.Errorf("--format %s conflicts with the extension of -o %s", flagVal, output)
+			return "", withHelp(cmd, fmt.Errorf("--format %s conflicts with the extension of -o %s", flagVal, output))
 		}
 		return f, nil
 	}
@@ -99,7 +99,7 @@ func resolveImageFormat(cmd *cobra.Command, flagVal, output, cfgVal string) (ima
 func resolveJPEGQuality(cmd *cobra.Command, flagVal, cfgVal int) (int, error) {
 	if cmd.Flags().Changed("quality") {
 		if flagVal < 1 || flagVal > 100 {
-			return 0, fmt.Errorf("--quality must be between 1 and 100, got %d", flagVal)
+			return 0, withHelp(cmd, fmt.Errorf("--quality must be between 1 and 100, got %d", flagVal))
 		}
 		return flagVal, nil
 	}

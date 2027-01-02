@@ -20,7 +20,7 @@ var hiresCmd = &cobra.Command{
 	Long: `Apply latent upscale and resampling to an existing image.
 Input image dimensions are scaled by --scale and passed to img2img.
 Suitable for multi-stage upscaling (high-quality Latent Upscale workflow).`,
-	Args: cobra.RangeArgs(1, 2),
+	Args: argsWithHelp(cobra.RangeArgs(1, 2)),
 	RunE: runHires,
 }
 
@@ -39,7 +39,7 @@ var hiresFlags struct {
 	upscaler          string
 	output            string
 	paramsFile        string
-	promptFile        string
+	prompt            string
 	vae               string
 	textEncoder       string
 	model             string
@@ -61,7 +61,7 @@ func init() {
 	f.StringVar(&hiresFlags.format, "format", "", "image format: png or jpeg (jpg) (default: -o extension, then $SDCTL_FORMAT, then png)")
 	f.IntVar(&hiresFlags.quality, "quality", 0, "JPEG quality 1-100 (default: $SDCTL_JPEG_QUALITY, then 90)")
 	f.StringVar(&hiresFlags.paramsFile, "params", "", "generation parameter config file (YAML) (default: $SDCTL_PARAMS; '' disables it)")
-	f.StringVar(&hiresFlags.promptFile, "prompt", "", "prompt file (YAML)")
+	f.StringVar(&hiresFlags.prompt, "prompt", "", promptHelp)
 	f.StringVar(&hiresFlags.vae, "vae", "", "VAE model path (forge_additional_modules)")
 	f.StringVar(&hiresFlags.textEncoder, "text-encoder", "", "text encoder model path (forge_additional_modules)")
 	f.StringVar(&hiresFlags.model, "model", "", "model checkpoint name")
@@ -88,29 +88,8 @@ func runHires(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("error: %w", err)
 	}
 
-	var promptCfg *genconfig.PromptConfig
-	if hiresFlags.promptFile != "" {
-		var err error
-		promptCfg, err = genconfig.LoadPromptConfig(hiresFlags.promptFile)
-		if err != nil {
-			return fmt.Errorf("error loading prompt file: %w", err)
-		}
-	}
-
-	var promptArgs []string
-	var imagePath string
-	if hiresFlags.promptFile != "" {
-		imagePath = args[len(args)-1]
-		promptArgs = args[:len(args)-1]
-	} else {
-		if len(args) < 2 {
-			return fmt.Errorf("prompt is required: provide as argument or via --prompt file")
-		}
-		promptArgs = args[:1]
-		imagePath = args[1]
-	}
-
-	prompt, err := resolvePrompt(promptArgs, promptCfg)
+	imagePath := args[len(args)-1]
+	prompt, promptCfg, err := resolvePrompt(cmd, args[:len(args)-1], hiresFlags.prompt)
 	if err != nil {
 		return err
 	}

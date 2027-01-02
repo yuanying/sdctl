@@ -103,6 +103,15 @@ sdctl txt2img "a cat" --format jpeg --quality 80
 
 ## Usage
 
+For `txt2img`, `img2img` and `hires`, pass prompt text as a positional argument
+or with `--prompt` (e.g. `sdctl img2img --prompt "watercolor" input.png`).
+An existing path passed to `--prompt` is always read as YAML. Missing `.yaml`
+or `.yml` files, unreadable files and invalid YAML are errors. Use a positional
+argument to force literal text; it overrides the positive prompt from `--prompt`.
+
+Errors go to stderr without the full usage text. For argument or flag syntax
+errors, follow the suggested `--help` command.
+
 ### txt2img
 
 ```bash
@@ -270,7 +279,9 @@ prompt: "a beautiful landscape, golden hour, cinematic"
 negative_prompt: "ugly, distorted"  # overrides params.yaml default
 ```
 
-CLI flags always take precedence over file values.
+CLI flags always take precedence over file values. For negative prompts,
+`--negative` (even if empty) overrides a nonempty prompt file value, which
+overrides the parameter file default.
 
 ### models
 
@@ -307,7 +318,7 @@ Latent 系アップスケーラー（`Latent (nearest)` など）は `/sdapi/v1/
 
 ```
     --params string        generation parameter config file (YAML) (default: $SDCTL_PARAMS)
-    --prompt string        prompt file (YAML)
+    --prompt string        prompt text or YAML file (existing files take precedence; .yaml/.yml must exist)
 -n, --negative string      negative prompt
     --steps int            sampling steps (default 20)
     --width int            image width (default 512)  # not used in hires (auto-computed)
